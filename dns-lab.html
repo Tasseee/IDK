@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NETLAB // DNS Mission Control</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#101e31;--line:#243b57;--cyan:#53e6ff;--green:#73f5b0;--amber:#ffc66d;--muted:#91a7c2;--pink:#ff7eb6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#153354 0,transparent 38%),var(--bg);color:#eaf4ff;font:15px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 18px 60px}.eyebrow{color:var(--cyan);letter-spacing:.18em;font-size:11px;font-weight:800}.hero{display:flex;justify-content:space-between;gap:20px;align-items:end;margin:10px 0 24px}.hero h1{font-size:clamp(30px,5vw,54px);line-height:1;margin:8px 0}.hero p{color:var(--muted);max-width:650px}.live{border:1px solid #28516a;border-radius:99px;padding:8px 13px;color:var(--green);white-space:nowrap;font-size:12px}
+.grid{display:grid;grid-template-columns:1.35fr .85fr;gap:16px}.panel{background:linear-gradient(145deg,#13243a,#0c192a);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 40px #0003}.panel h2{font-size:16px;margin:0 0 4px}.sub{color:var(--muted);font-size:12px;margin:0 0 15px}
+.scene{position:relative;min-height:320px;border:1px solid #203954;border-radius:14px;overflow:hidden;background:radial-gradient(circle at center,#122a43,#091625 70%)}.scene:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:28px 28px}
+.nodes{position:absolute;inset:22px 10px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;align-items:center;justify-items:center}.node{z-index:2;text-align:center;width:108px;padding:12px 5px;border:1px solid #34516e;background:#10243a;border-radius:13px;transition:.25s}.node .ico{font-size:27px}.node b{display:block;font-size:12px}.node small{color:var(--muted);font-size:10px}.node.active{border-color:var(--cyan);box-shadow:0 0 24px #53e6ff66;transform:translateY(-3px)}.n-browser{grid-column:1;grid-row:1}.n-router{grid-column:2;grid-row:1}.n-resolver{grid-column:3;grid-row:1}.n-root{grid-column:4;grid-row:1}.n-tld{grid-column:4;grid-row:2}.n-auth{grid-column:3;grid-row:2}.n-cache{grid-column:1;grid-row:2}
+.wire{position:absolute;height:2px;background:#31516c;transform-origin:left center;z-index:1}.packet{position:absolute;width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--green);z-index:4;display:none}
+.scene-label{position:absolute;bottom:9px;left:12px;color:#7892ae;font-size:10px;letter-spacing:.12em}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.btn{border:1px solid #31516c;background:#142b44;color:#eaf4ff;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}.btn.primary{background:linear-gradient(90deg,#087f9b,#176f9d);border-color:#39cde9}.btn:disabled{opacity:.4;cursor:not-allowed}.btn:hover{filter:brightness(1.2)}
+input{width:100%;background:#081625;border:1px solid #34516e;border-radius:10px;padding:12px;color:white;font:inherit;outline:none}input:focus{border-color:var(--cyan)}label{font-size:12px;color:var(--muted);display:block;margin:0 0 7px}.field{display:flex;gap:8px}.field input{flex:1}.field button{white-space:nowrap}
+.status{margin-top:12px;padding:12px;border:1px solid #29435e;border-radius:12px;background:#0a1929;color:#b8cce1;min-height:48px}.status strong{color:var(--cyan)}
+.steps{display:grid;gap:8px}.step{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #203750;border-radius:11px;color:#8199b5;font-size:13px}.step .num{width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#1b3049;font-weight:800}.step.done{border-color:#23664e;color:#d9ffec}.step.done .num{background:#1e7653;color:white}.step.current{border-color:#2786a0;background:#102b3d;color:white}
+.log{height:150px;overflow:auto;background:#071321;border:1px solid #1e344c;border-radius:12px;padding:10px;font:11px/1.7 ui-monospace,monospace;color:#a8bfd8}.log div{border-bottom:1px solid #ffffff0a}.log time{color:#5d88a9;margin-right:8px}.tag{color:var(--green)}.bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.record{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #233a53;padding:9px 0;font-size:12px}.record code{color:var(--cyan)}.pill{font-size:10px;color:var(--amber);border:1px solid #66512e;border-radius:99px;padding:3px 7px}
+.quiz button{display:block;width:100%;text-align:left;margin-top:8px}.feedback{margin-top:10px;color:var(--green);font-size:13px;min-height:22px}
+@media(max-width:800px){.grid,.bottom{grid-template-columns:1fr}.hero{display:block}.live{display:inline-block;margin-top:8px}.scene{min-height:390px}.nodes{inset:12px 0}.node{width:82px;padding:8px 2px}.node .ico{font-size:22px}.node b{font-size:10px}.node small{font-size:9px}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">NETLAB / INTERAKTIVES LERNLABOR / MODUL 02</div>
+<header class="hero"><div><h1>DNS MISSION<br><span style="color:var(--cyan)">CONTROL.</span></h1><p>Du bist heute Netzwerk-Admin. Finde heraus, wie dein Browser einen Server findet – Schritt für Schritt, mit echten DNS-Bausteinen und einem kleinen Cache-Experiment.</p></div><div class="live">● SIMULATION ONLINE</div></header>
+<div class="grid">
+<section class="panel"><h2>01 / Netzwerk-Simulation</h2><p class="sub">Starte eine Anfrage und beobachte den Weg der Namensauflösung.</p>
+<label for="domain">Welche Website möchtest du aufrufen?</label><div class="field"><input id="domain" value="www.example.com" spellcheck="false"><button class="btn primary" id="start">▶ Anfrage starten</button></div>
+<div class="scene" id="scene" style="margin-top:14px">
+<div class="nodes">
+<div class="node n-browser" data-node="browser"><div class="ico">💻</div><b>DEIN BROWSER</b><small>fragt nach IP</small></div>
+<div class="node n-router" data-node="router"><div class="ico">📡</div><b>ROUTER</b><small>leitet Pakete</small></div>
+<div class="node n-resolver" data-node="resolver"><div class="ico">🧭</div><b>DNS-RESOLVER</b><small>fragt für dich</small></div>
+<div class="node n-root" data-node="root"><div class="ico">🌐</div><b>ROOT-SERVER</b><small>kennt .com</small></div>
+<div class="node n-tld" data-node="tld"><div class="ico">🏷️</div><b>TLD-SERVER</b><small>kennt Zuständigkeit</small></div>
+<div class="node n-auth" data-node="auth"><div class="ico">🏛️</div><b>AUTHORITATIV</b><small>liefert DNS-Eintrag</small></div>
+<div class="node n-cache" data-node="cache"><div class="ico">⚡</div><b>DNS-CACHE</b><small>merkt sich Antworten</small></div>
+</div><div class="packet" id="packet"></div><div class="scene-label">SCHEMATISCHE DARSTELLUNG · NICHT MASSSTABSGETREU</div>
+</div>
+<div class="controls"><button class="btn" id="next" disabled>Schritt weiter →</button><button class="btn" id="reset">↺ Zurücksetzen</button><button class="btn" id="cacheToggle">⚡ Cache: AN</button></div>
+<div class="status" id="status" aria-live="polite">Bereit. Gib eine Domain ein und starte die Anfrage.</div>
+</section>
+<aside class="panel"><h2>02 / Ablauf-Tracker</h2><p class="sub">Die Stationen leuchten auf, sobald die Anfrage dort ankommt.</p><div class="steps" id="steps"></div><div style="margin-top:18px"><h2>03 / Live-Protokoll</h2><p class="sub">Was im Netzwerk gerade passiert.</p><div class="log" id="log"><div><time>BOOT</time> NETLAB DNS-Simulator bereit.</div></div></div></aside>
+</div>
+<div class="bottom">
+<section class="panel"><h2>04 / DNS-Antwort</h2><p class="sub">Ein DNS-Eintrag kann einen Namen mit einer IP-Adresse verbinden.</p><div class="record"><span>Abgefragter Name</span><code id="rname">www.example.com</code></div><div class="record"><span>Record-Typ</span><code>A (IPv4)</code></div><div class="record"><span>Beispiel-IP</span><code id="rip">—</code></div><div class="record"><span>TTL / Cache-Zeit</span><code id="rttl">—</code></div><div class="record"><span>Ergebnis</span><span class="pill" id="rresult">WARTET</span></div><p class="sub" style="margin-top:12px">Hinweis: Die IP ist eine Beispieldarstellung für das Lernexperiment, keine Live-DNS-Abfrage.</p></section>
+<section class="panel quiz"><h2>05 / Admin-Wissenstest</h2><p class="sub">Du hast die Anfrage durch das Netzwerk verfolgt. Prüfe, ob du das Prinzip verstanden hast.</p><b>Warum gibt es einen DNS-Cache?</b><button class="btn" data-answer="a">A) Damit bekannte Antworten schneller wiederverwendet werden können.</button><button class="btn" data-answer="b">B) Damit der Router mehr WLAN-Reichweite bekommt.</button><button class="btn" data-answer="c">C) Damit Websites automatisch programmiert werden.</button><div class="feedback" id="feedback"></div></section>
+</div>
+<p style="color:#7089a5;font-size:11px;margin:18px 2px">LERNZIEL: DNS · Resolver · Root · TLD · autoritative Nameserver · A-Record · TTL · Cache</p>
+</main>
+<script>
+const $=s=>document.querySelector(s), nodes=['browser','router','resolver','root','tld','auth','cache','resolver','browser'];
+const labels=['Browser stellt DNS-Frage','Router leitet die Anfrage weiter','Resolver prüft seinen Cache','Root-Server verweist auf .com','TLD-Server verweist auf zuständigen Nameserver','Autoritativer Server liefert den A-Record','Antwort wird im Cache gespeichert','Resolver gibt die Antwort zurück','Browser kann den Webserver kontaktieren'];
+let step=-1,cache=true,domain='www.example.com',cached=false;
+function log(msg){const d=document.createElement('div');d.innerHTML='<time>'+new Date().toLocaleTimeString('de-DE')+'</time>'+msg;$('#log').append(d);$('#log').scrollTop=$('#log').scrollHeight}
+function draw(){ $('#steps').innerHTML=labels.map((x,i)=>'<div class="step '+(i<step?'done':i===step?'current':'')+'"><span class="num">'+(i<step?'✓':i+1)+'</span>'+x+'</div>').join('')}
+function activate(){document.querySelectorAll('.node').forEach(n=>n.classList.remove('active'));const el=document.querySelector('[data-node="'+nodes[step]+'"]');if(el)el.classList.add('active')}
+function start(){domain=$('#domain').value.trim().toLowerCase();if(!/^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/.test(domain)){ $('#status').textContent='Bitte gib einen gültigen Domainnamen ein, zum Beispiel www.example.com.';return}step=-1;cached=cache&&domain==='www.example.com'&&window._dnsCached;$('#log').innerHTML='';$('#rname').textContent=domain;$('#rip').textContent='—';$('#rttl').textContent='—';$('#rresult').textContent='WARTET';$('#status').innerHTML='Anfrage vorbereitet für <strong>'+domain+'</strong>. Drücke „Schritt weiter“. ';$('#next').disabled=false;draw();document.querySelectorAll('.node').forEach(n=>n.classList.remove('active'));log('Neue DNS-Anfrage: <b>'+domain+'</b>')}
+function advance(){if(step>=8)return;step++;draw();activate();let message=labels[step];if(step===2&&cached){message='Cache-Treffer! Die gespeicherte Antwort wird direkt verwendet.';step=7;draw();activate();log('<span class="tag">CACHE HIT</span> Antwort gefunden – Root/TLD/autoritativer Server werden übersprungen.')}else log(message);$('#status').innerHTML='<strong>Schritt '+(step+1)+'/9:</strong> '+message;
+if(step===5||step===6||step===7||step===8){$('#rip').textContent='93.184.216.34';$('#rttl').textContent='300 Sekunden';$('#rresult').textContent='ANTWORT ERHALTEN';window._dnsCached=true}
+if(step===8){$('#next').disabled=true;$('#status').innerHTML='<strong style="color:var(--green)">MISSION ERFÜLLT.</strong> Dein Browser kennt jetzt die Beispiel-IP. Danach kann er eine Verbindung zum Webserver aufbauen.';log('<span class="tag">DONE</span> Namensauflösung abgeschlossen.')}
+}
+function reset(){step=-1;draw();document.querySelectorAll('.node').forEach(n=>n.classList.remove('active'));$('#next').disabled=true;$('#status').textContent='Zurückgesetzt. Starte eine neue Anfrage.';$('#rip').textContent='—';$('#rttl').textContent='—';$('#rresult').textContent='WARTET'}
+$('#start').onclick=start;$('#next').onclick=advance;$('#reset').onclick=reset;$('#cacheToggle').onclick=()=>{cache=!cache;$('#cacheToggle').textContent='⚡ Cache: '+(cache?'AN':'AUS');log('Cache '+(cache?'aktiviert':'deaktiviert'))};
+document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{$('#feedback').textContent=b.dataset.answer==='a'?'✓ Genau! Der Cache spart Zeit und reduziert wiederholte Anfragen.':'Noch nicht. Denk daran: Ein Cache speichert Antworten vorübergehend, damit sie schneller verfügbar sind.';$('#feedback').style.color=b.dataset.answer==='a'?'var(--green)':'var(--amber)'});
+draw();
+</script></body></html>
