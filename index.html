@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IT-Labor | Animierte Netzwerkkarte</title>
+<style>
+:root{color-scheme:dark;--bg:#081321;--panel:#102238;--line:#294662;--cyan:#5be1ff;--green:#76efbd;--muted:#a9bdd1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#173958,#081321 65%);color:#eef7ff;font:16px system-ui,Segoe UI,sans-serif}
+main{max-width:1120px;margin:auto;padding:28px 18px 48px}h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:0 0 6px}.intro{color:var(--muted);margin:0 0 20px}
+.panel{background:#102238eF;border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center}button{background:#1b3b5b;color:white;border:1px solid #45698b;border-radius:10px;padding:10px 14px;font-weight:650;cursor:pointer}button:hover{background:#285579}button.primary{background:#087f9d;border-color:#38c9eb}button:focus-visible{outline:3px solid white;outline-offset:3px}
+#status{color:var(--green);margin-left:auto}.map{margin-top:14px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(145deg,#0b1a2c,#0b2637)}svg{display:block;width:100%;height:auto}
+.edge{stroke:#3b5875;stroke-width:3;fill:none;stroke-linecap:round}.edge.hot{stroke:#5be1ff;filter:drop-shadow(0 0 6px #37caff)}
+.packet{fill:#c4f8ff;filter:drop-shadow(0 0 8px #48dfff)}
+.node rect{fill:#142e49;stroke:#6686a6;stroke-width:2}.node.server rect{stroke:#5be1ff}.node.db rect{stroke:#76efbd}.node text{fill:#f1f8ff;text-anchor:middle;font-weight:650;font-size:14px}.node .small{fill:#aec2d5;font-size:11px;font-weight:400}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.stat{background:#0b1a2c;border:1px solid #223c57;border-radius:12px;padding:12px}.stat strong{display:block;color:var(--cyan);font-size:1.45rem}.stat span{color:var(--muted);font-size:.85rem}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-top:14px}.grid .panel{margin:0}h2{font-size:1.1rem;margin:0 0 8px}.panel p{color:#c9d8e8;line-height:1.5;margin:7px 0}.log{font:13px/1.7 ui-monospace,monospace;color:#a9e7ff;max-height:160px;overflow:auto}.task{color:#ffe19a!important}.quiz{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.quiz button{font-size:.9rem}.answer{color:var(--green)!important;min-height:1.5em}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}#status{width:100%;margin:2px 0 0}}
+</style>
+</head>
+<body><main>
+<h1>🌐 IT-Labor: Animierte Netzwerkkarte</h1>
+<p class="intro">Sende Datenpakete durch ein kleines Modellnetzwerk und beobachte, welche Geräte zusammenarbeiten.</p>
+<section class="panel toolbar" aria-label="Steuerung">
+<button class="primary" id="start">▶ Datenverkehr starten</button><button id="pause">Ⅱ Pause</button><button id="send">＋ Paket senden</button><button id="reset">↺ Zurücksetzen</button><span id="status">● Netzwerk bereit</span>
+</section>
+<div class="map">
+<svg viewBox="0 0 900 440" role="img" aria-label="Laptop ist mit Router verbunden. Der Router ist mit Server und Datenbank verbunden. Server und Datenbank führen zum Internet.">
+<path class="edge" id="e1" d="M155 210 L330 210"/><path class="edge" id="e2" d="M430 210 L555 105"/><path class="edge" id="e3" d="M430 210 L555 325"/><path class="edge" id="e4" d="M655 105 L755 210"/><path class="edge" id="e5" d="M655 325 L755 210"/>
+<g class="node" transform="translate(55 170)"><rect width="100" height="80" rx="13"/><text x="50" y="34">💻 Laptop</text><text class="small" x="50" y="55">Client</text></g>
+<g class="node" transform="translate(330 170)"><rect width="100" height="80" rx="13"/><text x="50" y="34">📡 Router</text><text class="small" x="50" y="55">leitet Pakete</text></g>
+<g class="node server" transform="translate(555 65)"><rect width="100" height="80" rx="13"/><text x="50" y="34">🖥 Server</text><text class="small" x="50" y="55">bearbeitet Anfrage</text></g>
+<g class="node db" transform="translate(555 285)"><rect width="100" height="80" rx="13"/><text x="50" y="34">🗄 Datenbank</text><text class="small" x="50" y="55">speichert Daten</text></g>
+<g class="node" transform="translate(755 170)"><rect width="110" height="80" rx="13"/><text x="55" y="34">☁ Internet</text><text class="small" x="55" y="55">weitere Dienste</text></g>
+<g id="particles"></g><text x="450" y="415" text-anchor="middle" fill="#91a9c5" font-size="12">Vereinfachtes Lernmodell – echte Netzwerke sind komplexer.</text>
+</svg></div>
+<div class="stats"><div class="stat"><strong id="sent">0</strong><span>Pakete gesendet</span></div><div class="stat"><strong id="active">0</strong><span>Aktive Verbindungen</span></div><div class="stat"><strong id="last">–</strong><span>Letzter Datenweg</span></div></div>
+<div class="grid">
+<section class="panel"><h2>🧠 Was siehst du?</h2>
+<p><b>Client:</b> Dein Laptop fordert eine Information an.</p><p><b>Router:</b> Er leitet Daten in die passende Richtung weiter.</p><p><b>Server:</b> Er nimmt Anfragen entgegen und liefert Antworten.</p><p><b>Datenbank:</b> Der Server kann dort Informationen lesen oder speichern.</p>
+<p class="task"><b>Experiment:</b> Starte den Verkehr. Sende danach einzelne Pakete und verfolge die leuchtenden Punkte.</p></section>
+<section class="panel"><h2>📟 Netzwerk-Protokoll</h2><div class="log" id="log" aria-live="polite">[SYSTEM] Simulation geladen.<br>[INFO] Warte auf Datenverkehr …</div></section>
+</div>
+<section class="panel"><h2>🎯 Mini-Challenge</h2><p>Welches Gerät leitet Daten zwischen deinem Laptop und anderen Teilen des Netzwerks weiter?</p>
+<div class="quiz"><button data-answer="router">Router</button><button data-answer="server">Server</button><button data-answer="database">Datenbank</button></div><p class="answer" id="answer" aria-live="polite"></p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let running=false,sent=0,packets=[],active=new Set(),lastSpawn=0;
+const routes=[
+{name:"Laptop → Router → Server",pts:[[155,210],[330,210],[555,105]],edges:["e1","e2"]},
+{name:"Server → Internet",pts:[[655,105],[755,210]],edges:["e4"]},
+{name:"Laptop → Router → Datenbank",pts:[[155,210],[330,210],[555,325]],edges:["e1","e3"]},
+{name:"Datenbank → Server",pts:[[605,285],[605,145]],edges:[]},
+{name:"Router → Server → Internet",pts:[[430,210],[555,105],[755,210]],edges:["e2","e4"]}
+];
+function log(s){let el=$("log");el.innerHTML+="<br>"+s;el.scrollTop=el.scrollHeight}
+function update(){ $("sent").textContent=sent;$("active").textContent=active.size; }
+function spawn(route){sent++;$("last").textContent=route.name;let c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("r","6");c.setAttribute("class","packet");$("particles").appendChild(c);packets.push({route,segment:0,t:0,el:c});route.edges.forEach(id=>{active.add(id);$(id).classList.add("hot")});log("[PAKET "+sent+"] "+route.name);update()}
+function tick(now){if(running&&now-lastSpawn>850){spawn(routes[Math.floor(Math.random()*routes.length)]);lastSpawn=now}
+for(const p of packets){p.t+=.025;if(p.t>=1){p.t=0;p.segment++}if(p.segment>=p.route.pts.length-1){p.done=true;p.el.remove();continue}let a=p.route.pts[p.segment],b=p.route.pts[p.segment+1];p.el.setAttribute("cx",a[0]+(b[0]-a[0])*p.t);p.el.setAttribute("cy",a[1]+(b[1]-a[1])*p.t)}
+packets=packets.filter(p=>!p.done);if(!packets.length&&!running){active.clear();document.querySelectorAll(".edge").forEach(e=>e.classList.remove("hot"))}update();requestAnimationFrame(tick)}
+$("start").onclick=()=>{running=true;$("status").textContent="● Datenverkehr läuft";log("[INFO] Automatischer Datenverkehr gestartet.")};
+$("pause").onclick=()=>{running=false;$("status").textContent="Ⅱ Pausiert";log("[INFO] Automatischer Datenverkehr pausiert.")};
+$("send").onclick=()=>{spawn(routes[Math.floor(Math.random()*routes.length)]);$("status").textContent="● Einzelpaket gesendet"};
+$("reset").onclick=()=>{running=false;packets.forEach(p=>p.el.remove());packets=[];sent=0;active.clear();document.querySelectorAll(".edge").forEach(e=>e.classList.remove("hot"));$("sent").textContent="0";$("active").textContent="0";$("last").textContent="–";$("status").textContent="● Netzwerk bereit";$("log").innerHTML="[SYSTEM] Zurückgesetzt.<br>[INFO] Warte auf Datenverkehr …"};
+document.querySelectorAll("[data-answer]").forEach(b=>b.onclick=()=>{$("answer").textContent=b.dataset.answer==="router"?"Richtig! Der Router leitet Datenpakete zwischen Netzwerken weiter.":"Noch nicht. Tipp: Gesucht ist das Gerät, das Daten weiterleitet – probiere es noch einmal."});
+requestAnimationFrame(tick);
+</script></body></html>
